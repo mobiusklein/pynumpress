@@ -1,6 +1,7 @@
 import os
 
 import numpy as np
+import pytest
 
 from pynumpress import pynumpress
 
@@ -36,3 +37,18 @@ def test_linear():
     mask = data_array != 0
     assert data_array.size == decoded.size
     assert np.all(np.abs(data_array[mask] - decoded[mask]) / decoded[mask] < 1e-5)
+
+
+def test_linear_single_value():
+    encoded = pynumpress.encode_linear(np.array([100.0]), 100000.0)
+    assert encoded.size == 12
+    decoded = pynumpress.decode_linear(encoded)
+    np.testing.assert_allclose(decoded, [100.0])
+
+
+@pytest.mark.parametrize("size", [13, 14, 15])
+def test_linear_truncated_second_value(size):
+    encoded = pynumpress.encode_linear(np.array([100.0, 200.0]), 100000.0)
+    assert encoded.size == 16
+    with pytest.raises(ValueError, match="second value"):
+        pynumpress.decode_linear(encoded[:size])
