@@ -158,7 +158,7 @@ def decode_linear(byte_array data):
         return np.array([], dtype=float)
     elif i < 12:
         raise ValueError("Corrupt input data: not enough bytes to read fixed point!")
-    elif i < 16:
+    elif 12 < i < 16:
         raise ValueError("Corrupt input data: not enough bytes to read second value!")
 
     with nogil:
